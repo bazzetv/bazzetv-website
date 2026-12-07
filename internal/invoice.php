@@ -58,7 +58,15 @@ $currency    = $card['currency'] ?: 'EUR';
     .print-bar button { cursor: pointer; padding: 8px 20px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; }
     .print-bar .btn-print { background: #6c47ff; color: #fff; }
     .print-bar .btn-back  { background: #f0f0f4; color: #333; }
-    @media print { .print-bar { display: none; } }
+    @media print {
+      .print-bar { display: none !important; }
+      .pay-toggle { display: none !important; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff !important; color: #1a1a2e !important; }
+      .page { padding: 24px 32px; max-width: 100%; }
+      .payment-section { background: #f8f8fc !important; border: 1px solid #e0e0e8 !important; }
+      thead th { background: #f4f4f8 !important; }
+    }
 
     h1.invoice-title { font-size: 42px; font-weight: 900; letter-spacing: -1px; color: #1a1a2e; margin-bottom: 4px; }
     .invoice-meta { font-size: 13px; line-height: 1.8; }
@@ -96,7 +104,7 @@ $currency    = $card['currency'] ?: 'EUR';
 <body>
 <div class="page">
   <div class="print-bar">
-    <button class="btn-print" onclick="window.print()">🖨 Print / Save PDF</button>
+    <button class="btn-print" onclick="setTimeout(()=>window.print(),120)">🖨 Print / Save PDF</button>
     <button class="btn-back" onclick="window.close()">✕ Fermer</button>
     <div class="pay-toggle">
       <button id="btn-bank" class="active" onclick="setPayMode('bank')">🏦 Virement</button>
