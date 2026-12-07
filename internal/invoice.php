@@ -84,6 +84,12 @@ $currency    = $card['currency'] ?: 'EUR';
     .payment-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px; }
     .payment-row .label { font-weight: 700; min-width: 160px; }
 
+    /* payment toggle — hidden when printing */
+    .pay-toggle { display: flex; gap: 0; border: 1px solid #d0d0de; border-radius: 6px; overflow: hidden; margin-left: auto; }
+    .pay-toggle button { cursor: pointer; border: none; padding: 7px 16px; font-size: 13px; font-weight: 600; background: #f0f0f4; color: #555; transition: background 0.15s, color 0.15s; }
+    .pay-toggle button.active { background: #6c47ff; color: #fff; }
+    @media print { .pay-toggle { display: none; } }
+
     .thank-you { font-size: 13px; color: #555; margin-top: 20px; }
   </style>
 </head>
@@ -92,6 +98,10 @@ $currency    = $card['currency'] ?: 'EUR';
   <div class="print-bar">
     <button class="btn-print" onclick="window.print()">🖨 Print / Save PDF</button>
     <button class="btn-back" onclick="window.close()">✕ Fermer</button>
+    <div class="pay-toggle">
+      <button id="btn-bank" class="active" onclick="setPayMode('bank')">🏦 Virement</button>
+      <button id="btn-paypal" onclick="setPayMode('paypal')">🅿 PayPal</button>
+    </div>
   </div>
 
   <div class="header-row">
@@ -149,13 +159,15 @@ $currency    = $card['currency'] ?: 'EUR';
     <p class="vat-note"><?= $s('profile_vat_note') ?></p>
   <?php endif; ?>
 
-  <?php if ($settings['profile_iban'] ?? ''): ?>
-  <div class="payment-section">
-    <h3>Payment details</h3>
+  <!-- Bank transfer -->
+  <div class="payment-section" id="pay-bank">
+    <h3>Payment details — Bank transfer</h3>
     <?php if ($settings['profile_account_name'] ?? ''): ?>
       <div class="payment-row"><span class="label">Account name</span><span><?= $s('profile_account_name') ?></span></div>
     <?php endif; ?>
-    <div class="payment-row"><span class="label">IBAN</span><span><?= $s('profile_iban') ?></span></div>
+    <?php if ($settings['profile_iban'] ?? ''): ?>
+      <div class="payment-row"><span class="label">IBAN</span><span><?= $s('profile_iban') ?></span></div>
+    <?php endif; ?>
     <?php if ($settings['profile_bic'] ?? ''): ?>
       <div class="payment-row"><span class="label">BIC / SWIFT</span><span><?= $s('profile_bic') ?></span></div>
     <?php endif; ?>
@@ -166,9 +178,24 @@ $currency    = $card['currency'] ?: 'EUR';
       <div class="payment-row"><span class="label">Bank address</span><span><?= $s('profile_bank_address') ?></span></div>
     <?php endif; ?>
   </div>
-  <?php endif; ?>
+
+  <!-- PayPal -->
+  <div class="payment-section" id="pay-paypal" style="display:none">
+    <h3>Payment details — PayPal</h3>
+    <div class="payment-row"><span class="label">PayPal email</span><span>issambazze@gmail.com</span></div>
+    <div class="payment-row"><span class="label">Account name</span><span>Bazze SARL</span></div>
+    <div class="payment-row"><span class="label">Note</span><span>PayPal fees are at the client's charge.</span></div>
+  </div>
 
   <p class="thank-you">Thank you for your business!</p>
 </div>
+<script>
+function setPayMode(mode) {
+  document.getElementById('pay-bank').style.display   = mode === 'bank'   ? '' : 'none';
+  document.getElementById('pay-paypal').style.display = mode === 'paypal' ? '' : 'none';
+  document.getElementById('btn-bank').classList.toggle('active',   mode === 'bank');
+  document.getElementById('btn-paypal').classList.toggle('active', mode === 'paypal');
+}
+</script>
 </body>
 </html>
